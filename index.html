@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<title>AppleStath Finance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #080808;
+  --s1: #111;
+  --s2: #181818;
+  --s3: #222;
+  --border: #2a2a2a;
+  --green: #00e87a;
+  --orange: #ff6b35;
+  --blue: #4f9eff;
+  --yellow: #fbbf24;
+  --red: #ef4444;
+  --purple: #a78bfa;
+  --text: #f0f0f0;
+  --muted: #555;
+  --muted2: #888;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  padding: calc(var(--safe-top) + 16px) 14px calc(var(--safe-bottom) + 70px);
+  max-width: 900px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-size: 20px; font-weight: 800; letter-spacing: -1px; }
+.logo span { color: var(--green); }
+.month-ctrl { display: flex; align-items: center; gap: 8px; }
+.mbtn {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--muted2);
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  touch-action: manipulation;
+}
+.mbtn:active { border-color: var(--green); color: var(--green); background: #0a1a0f; }
+.month-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 82px;
+  text-align: center;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: var(--s1);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+}
+.tab {
+  flex: 1;
+  padding: 9px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all .2s;
+  touch-action: manipulation;
+}
+.tab.active {
+  background: var(--s3);
+  color: var(--green);
+  border: 1px solid var(--border);
+}
+
+/* PANELS */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* SUMMARY */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.s-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  position: relative;
+  overflow: hidden;
+}
+.s-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.s-card.inc::after { background: var(--green); }
+.s-card.exp::after { background: var(--orange); }
+.s-card.sur::after { background: var(--blue); }
+.s-label { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.s-val { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; }
+.s-val.g { color: var(--green); }
+.s-val.o { color: var(--orange); }
+.s-val.b { color: var(--blue); }
+.s-sub { font-size: 9px; color: var(--muted); margin-top: 3px; font-family: 'Space Mono', monospace; }
+
+/* PANEL CARD */
+.panel {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.p-title {
+  font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.save-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); display: inline-block;
+  opacity: 0; transition: opacity .3s;
+}
+.save-dot.show { opacity: 1; }
+
+/* ROWS */
+.exp-row {
+  display: flex;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #1a1a1a;
+  gap: 6px;
+}
+.exp-row:last-child { border-bottom: none; }
+.exp-name { font-size: 12px; color: var(--muted2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-tag {
+  font-size: 7px; padding: 2px 5px; border-radius: 20px;
+  font-weight: 700; letter-spacing: 1px; flex-shrink: 0;
+}
+.tag-f { background: #0c1a3a; color: var(--blue); }
+.tag-v { background: #1e1a10; color: var(--yellow); }
+.tag-t { background: #1a1230; color: var(--purple); }
+
+.exp-input {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  width: 76px;
+  text-align: right;
+  padding: 5px 7px;
+  border-radius: 6px;
+  transition: border-color .15s;
+  -moz-appearance: textfield;
+  flex-shrink: 0;
+}
+.exp-input::-webkit-outer-spin-button,
+.exp-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.exp-input:focus { outline: none; border-color: var(--green); }
+.euro { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+/* ADD ROW */
+.add-row {
+  display: flex; gap: 6px; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.add-input {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  flex: 1;
+  transition: border-color .15s;
+  min-width: 0;
+}
+.add-input:focus { outline: none; border-color: var(--green); }
+.add-btn {
+  background: var(--green);
+  color: #000;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+.del-btn {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 16px; padding: 0 3px;
+  touch-action: manipulation; flex-shrink: 0;
+}
+.del-btn:active { color: var(--red); }
+
+/* ACTUAL */
+.actual-row {
+  padding: 9px 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+.actual-row:last-child { border-bottom: none; }
+.actual-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.actual-name { font-size: 12px; color: var(--muted2); }
+.actual-budget { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+.actual-bottom { display: flex; align-items: center; gap: 8px; }
+.field-label { font-size: 8px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.diff-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 4px;
+  flex-shrink: 0;
+}
+.diff-ok { background: #052e16; color: var(--green); }
+.diff-over { background: #2d1010; color: var(--red); }
+.diff-zero { background: var(--s3); color: var(--muted); }
+
+/* ALLOCATION */
+.alloc-bar {
+  height: 8px; background: var(--s3); border-radius: 4px;
+  overflow: hidden; display: flex; margin: 10px 0 8px;
+}
+.bar-seg { height: 100%; transition: width .6s ease; }
+.alloc-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--muted2); }
+.leg-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.alloc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.alloc-box {
+  background: var(--s2); border-radius: 8px; padding: 12px;
+  border: 1px solid var(--border);
+}
+.alloc-box-label { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.alloc-box-val { display: flex; align-items: center; gap: 2px; }
+.alloc-box-val .exp-input { font-size: 16px; width: 80px; }
+.alloc-box-sub { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+/* CRYPTO */
+.crypto-split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.crypto-box {
+  background: var(--s2); border-radius: 8px; padding: 10px;
+  border: 1px solid var(--border); text-align: center;
+}
+.crypto-ticker { font-size: 9px; letter-spacing: 3px; color: var(--muted); margin-bottom: 5px; }
+.crypto-amt { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; color: var(--yellow); }
+.crypto-note { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+/* PROGRESS */
+.progress-item { margin-bottom: 14px; }
+.progress-item:last-child { margin-bottom: 0; }
+.progress-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.progress-name { font-size: 12px; color: var(--muted2); }
+.progress-val { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
+.progress-bar-bg { height: 5px; background: var(--s3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+.progress-sub { font-size: 9px; color: var(--muted); margin-top: 3px; font-family: 'Space Mono', monospace; }
+
+/* TIMELINE */
+.tl-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid #1a1a1a;
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.tl-dot.done { background: var(--green); }
+.tl-dot.pending { background: var(--border); border: 2px solid var(--muted); }
+.tl-dot.active { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+.tl-when { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); min-width: 62px; }
+.tl-what { font-size: 11px; color: var(--muted2); flex: 1; }
+.tl-badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px; font-family: 'Space Mono', monospace; }
+.badge-g { background: #052e16; color: var(--green); }
+.badge-b { background: #0c1a3a; color: var(--blue); }
+
+/* NOTES */
+.notes-area {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted2);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 80px;
+}
+.notes-area:focus { outline: none; border-color: var(--green); color: var(--text); }
+
+/* INSTALL BANNER */
+.install-banner {
+  display: none;
+  background: #0a1a0f;
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  align-items: center;
+  gap: 10px;
+}
+.install-banner.show { display: flex; }
+.install-text { font-size: 12px; color: var(--green); flex: 1; }
+.install-btn {
+  background: var(--green); color: #000;
+  border: none; padding: 7px 14px; border-radius: 6px;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px;
+  cursor: pointer; flex-shrink: 0;
+}
+.install-close {
+  background: none; border: none; color: var(--muted);
+  font-size: 18px; cursor: pointer; padding: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="install-banner" id="installBanner">
+  <div class="install-text">📲 Εγκατάστασε το σαν app!</div>
+  <button class="install-btn" id="installBtn">Εγκατάσταση</button>
+  <button class="install-close" onclick="document.getElementById('installBanner').classList.remove('show')">×</button>
+</div>
+
+<div class="header">
+  <div class="logo">Apple<span>Stath</span></div>
+  <div class="month-ctrl">
+    <button class="mbtn" onclick="changeMonth(-1)">‹</button>
+    <div class="month-label" id="monthLabel">ΑΠΡ 2026</div>
+    <button class="mbtn" onclick="changeMonth(1)">›</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="s-card inc">
+    <div class="s-label">Έσοδα</div>
+    <div class="s-val g" id="totalIncome">€0</div>
+    <div class="s-sub" id="incomeSub">—</div>
+  </div>
+  <div class="s-card exp">
+    <div class="s-label">Έξοδα</div>
+    <div class="s-val o" id="totalExpenses">€0</div>
+    <div class="s-sub" id="expensesSub">—</div>
+  </div>
+  <div class="s-card sur">
+    <div class="s-label">Πλεόνασμα</div>
+    <div class="s-val b" id="surplusVal">€0</div>
+    <div class="s-sub" id="surplusSub">—</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('overview')">Σύνοψη</div>
+  <div class="tab" onclick="switchTab('actual')">Actual</div>
+  <div class="tab" onclick="switchTab('alloc')">Κατανομή</div>
+  <div class="tab" onclick="switchTab('goals')">Στόχοι</div>
+</div>
+
+<!-- TAB: OVERVIEW -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="panel">
+    <div class="p-title"><span>Έσοδα</span><span class="save-dot" id="sd1"></span></div>
+    <div id="incomeRows"></div>
+    <div class="add-row">
+      <input class="add-input" id="newIncName" placeholder="Πηγή..." />
+      <input class="add-input" id="newIncAmt" type="number" placeholder="€" style="max-width:65px"/>
+      <button class="add-btn" onclick="addIncome()">+</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="p-title"><span>Πάγια Έξοδα</span><span class="save-dot" id="sd2"></span></div>
+    <div id="fixedRows"></div>
+    <div class="add-row">
+      <input class="add-input" id="newExpName" placeholder="Νέο έξοδο..." />
+      <input class="add-input" id="newExpAmt" type="number" placeholder="€" style="max-width:65px"/>
+      <button class="add-btn" onclick="addExpense()">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: ACTUAL -->
+<div class="tab-panel" id="tab-actual">
+  <div class="panel">
+    <div class="p-title">Budget vs Actual</div>
+    <div id="actualRows"></div>
+  </div>
+  <div class="panel">
+    <div class="p-title">Σημειώσεις</div>
+    <textarea class="notes-area" id="notesArea" placeholder="Έξτρα έξοδα, παρατηρήσεις..."></textarea>
+  </div>
+</div>
+
+<!-- TAB: ALLOC -->
+<div class="tab-panel" id="tab-alloc">
+  <div class="panel">
+    <div class="p-title">Κατανομή Πλεονάσματος</div>
+    <div class="alloc-bar" id="allocBar">
+      <div class="bar-seg" style="background:#4f9eff" id="bar-emergency"></div>
+      <div class="bar-seg" style="background:#00e87a" id="bar-savings"></div>
+      <div class="bar-seg" style="background:#fbbf24" id="bar-crypto"></div>
+      <div class="bar-seg" style="background:#444" id="bar-buffer"></div>
+    </div>
+    <div class="alloc-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4f9eff"></div>Emergency</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#00e87a"></div>Αποταμίευση</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#fbbf24"></div>Crypto</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#444"></div>Buffer</div>
+    </div>
+    <div class="alloc-grid">
+      <div class="alloc-box">
+        <div class="alloc-box-label">Emergency</div>
+        <div class="alloc-box-val"><span class="euro">€</span><input class="exp-input" id="alloc-emergency" value="200" oninput="recalc()" style="color:#4f9eff"></div>
+        <div class="alloc-box-sub">→ €1,200 σε 6μ</div>
+      </div>
+      <div class="alloc-box">
+        <div class="alloc-box-label">Αποταμίευση</div>
+        <div class="alloc-box-val"><span class="euro">€</span><input class="exp-input" id="alloc-savings" value="300" oninput="recalc()" style="color:#00e87a"></div>
+        <div class="alloc-box-sub">τράπεζα, ρευστό</div>
+      </div>
+      <div class="alloc-box">
+        <div class="alloc-box-label">Crypto DCA</div>
+        <div class="alloc-box-val"><span class="euro">€</span><input class="exp-input" id="alloc-crypto" value="350" oninput="recalc()" style="color:#fbbf24"></div>
+        <div class="alloc-box-sub">BTC+SOL+spec</div>
+      </div>
+      <div class="alloc-box">
+        <div class="alloc-box-label">Buffer</div>
+        <div class="alloc-box-val"><span class="euro">€</span><input class="exp-input" id="alloc-buffer" value="150" oninput="recalc()" style="color:#9ca3af"></div>
+        <div class="alloc-box-sub">απρόοπτα</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="p-title">Crypto Split (€350)</div>
+    <div class="crypto-split">
+      <div class="crypto-box"><div class="crypto-ticker">BTC</div><div class="crypto-amt">€150</div><div class="crypto-note">DCA core</div></div>
+      <div class="crypto-box"><div class="crypto-ticker">SOL</div><div class="crypto-amt">€150</div><div class="crypto-note">DCA monthly</div></div>
+      <div class="crypto-box"><div class="crypto-ticker">SPEC</div><div class="crypto-amt">€50</div><div class="crypto-note">altcoin/runes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: GOALS -->
+<div class="tab-panel" id="tab-goals">
+  <div class="panel">
+    <div class="p-title">Στόχοι</div>
+    <div class="progress-item">
+      <div class="progress-header">
+        <span class="progress-name">Emergency Fund</span>
+        <span class="progress-val" id="emergVal" style="color:var(--blue)">€0 / €1,200</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-fill" id="emergBar" style="width:0%;background:var(--blue)"></div></div>
+      <div class="progress-sub" id="emergSub">6 μήνες απομένουν</div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-header">
+        <span class="progress-name">Εξόφληση Κάρτας</span>
+        <span class="progress-val" id="cardVal" style="color:var(--red)">€0 / €1,500</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-fill" id="cardBar" style="width:0%;background:linear-gradient(90deg,var(--red),#f97316)"></div></div>
+      <div class="progress-sub" id="cardSub">~11 μήνες απομένουν</div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-header">
+        <span class="progress-name">Αποταμίευση (σωρευτική)</span>
+        <span class="progress-val" id="savingsVal" style="color:var(--green)">€0</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-fill" id="savingsBar" style="width:0%;background:var(--green)"></div></div>
+      <div class="progress-sub" id="savingsSub">Στόχος: €3,600 / χρόνο</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="p-title">Milestones</div>
+    <div class="tl-item"><div class="tl-dot active"></div><div class="tl-when">Τώρα</div><div class="tl-what">Εκκίνηση πλάνου</div><div class="tl-badge badge-b">GO</div></div>
+    <div class="tl-item"><div class="tl-dot pending" id="dot-emerg"></div><div class="tl-when">+6 μήνες</div><div class="tl-what">Emergency fund πλήρες</div><div class="tl-badge badge-b">€1,200</div></div>
+    <div class="tl-item"><div class="tl-dot pending" id="dot-card"></div><div class="tl-when">+11 μήνες</div><div class="tl-what">Κάρτα εξοφλείται</div><div class="tl-badge badge-g">+€130</div></div>
+    <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-when">+12 μήνες</div><div class="tl-what">Ανακατανομή €130 extra</div><div class="tl-badge badge-b">UPGRADE</div></div>
+    <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-when">+60 μήνες</div><div class="tl-what">Καταβολή σπιτιού τελειώνει</div><div class="tl-badge" style="background:#1e1a10;color:var(--yellow)">€250</div></div>
+  </div>
+</div>
+
+<script>
+const MONTHS_GR = ['ΙΑΝ','ΦΕΒ','ΜΑΡ','ΑΠΡ','ΜΑΙ','ΙΟΥ','ΙΟΛ','ΑΥΓ','ΣΕΠ','ΟΚΤ','ΝΟΕ','ΔΕΚ'];
+let curYear=2026, curMonth=3;
+
+const defaultIncome=[
+  {name:'Μισθός κύριος',amount:1800},
+  {name:'Μισθός δεύτερος',amount:550},
+  {name:'Καταβολή σπιτιού',amount:250},
+];
+const defaultExpenses=[
+  {name:'Διατροφή',amount:600,tag:'f'},
+  {name:'Φαγητό παιδιά (10μ×€30)',amount:300,tag:'v'},
+  {name:'Βενζίνη',amount:150,tag:'v'},
+  {name:'Εισιτήρια Αθήνα',amount:140,tag:'f'},
+  {name:'Κάρτα',amount:130,tag:'t'},
+  {name:'Έξοδα Αθήνας',amount:150,tag:'v'},
+  {name:'Νοίκι',amount:70,tag:'f'},
+  {name:'Κινητό',amount:40,tag:'f'},
+  {name:'ΔΕΗ',amount:30,tag:'f'},
+  {name:'Ασφάλιστρο αυτ/του',amount:17,tag:'f'},
+];
+
+function gk(y,m,s){return `as_${y}_${m}_${s}`;}
+function loadMonth(y,m){
+  return {
+    income: JSON.parse(localStorage.getItem(gk(y,m,'inc'))||'null')||defaultIncome.map(i=>({...i})),
+    expenses: JSON.parse(localStorage.getItem(gk(y,m,'exp'))||'null')||defaultExpenses.map(e=>({...e})),
+    actuals: JSON.parse(localStorage.getItem(gk(y,m,'act'))||'null')||{},
+    progress: JSON.parse(localStorage.getItem(gk(y,m,'prg'))||'null')||{emerg:0,card:0,savings:0},
+    notes: localStorage.getItem(gk(y,m,'notes'))||'',
+  };
+}
+function saveMonth(y,m,d){
+  localStorage.setItem(gk(y,m,'inc'),JSON.stringify(d.income));
+  localStorage.setItem(gk(y,m,'exp'),JSON.stringify(d.expenses));
+  localStorage.setItem(gk(y,m,'act'),JSON.stringify(d.actuals));
+  localStorage.setItem(gk(y,m,'prg'),JSON.stringify(d.progress));
+  localStorage.setItem(gk(y,m,'notes'),d.notes);
+}
+
+let D=loadMonth(curYear,curMonth);
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const names=['overview','actual','alloc','goals'];
+    t.classList.toggle('active',names[i]===name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p=>{
+    p.classList.toggle('active',p.id===`tab-${name}`);
+  });
+}
+
+function renderIncome(){
+  document.getElementById('incomeRows').innerHTML=D.income.map((item,i)=>`
+    <div class="exp-row">
+      <span class="exp-name">${item.name}</span>
+      <button class="del-btn" onclick="deleteIncome(${i})">×</button>
+      <span class="euro">€</span>
+      <input class="exp-input" type="number" value="${item.amount}"
+        oninput="D.income[${i}].amount=+this.value;save();recalc()"
+        style="color:var(--green)">
+    </div>`).join('');
+}
+
+function renderExpenses(){
+  const tl={f:'FIXED',v:'VAR',t:'TEMP'};
+  document.getElementById('fixedRows').innerHTML=D.expenses.map((e,i)=>`
+    <div class="exp-row">
+      <span class="exp-name">${e.name}</span>
+      <span class="exp-tag tag-${e.tag}">${tl[e.tag]}</span>
+      <button class="del-btn" onclick="deleteExpense(${i})">×</button>
+      <span class="euro">€</span>
+      <input class="exp-input" type="number" value="${e.amount}"
+        oninput="D.expenses[${i}].amount=+this.value;save();recalc()"
+        style="color:var(--orange)">
+    </div>`).join('');
+}
+
+function renderActuals(){
+  document.getElementById('actualRows').innerHTML=D.expenses.map((e,i)=>{
+    const act=D.actuals[i]!==undefined?D.actuals[i]:'';
+    const diff=act!==''?e.amount-act:null;
+    const diffHTML=diff===null
+      ?`<div class="diff-badge diff-zero">—</div>`
+      :diff>=0
+        ?`<div class="diff-badge diff-ok">-€${diff.toFixed(0)}</div>`
+        :`<div class="diff-badge diff-over">+€${Math.abs(diff).toFixed(0)}</div>`;
+    return `<div class="actual-row">
+      <div class="actual-top">
+        <span class="actual-name">${e.name}</span>
+        <span class="actual-budget">Budget: €${e.amount}</span>
+      </div>
+      <div class="actual-bottom">
+        <span class="field-label">Actual</span>
+        <span class="euro">€</span>
+        <input class="exp-input" type="number" placeholder="0" value="${act}"
+          oninput="D.actuals[${i}]=+this.value;save();renderActuals();recalc()"
+          style="width:80px">
+        ${diffHTML}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function recalc(){
+  const ti=D.income.reduce((s,i)=>s+i.amount,0);
+  const te=D.expenses.reduce((s,e)=>s+e.amount,0);
+  const sur=ti-te;
+  document.getElementById('totalIncome').textContent=`€${ti.toLocaleString()}`;
+  document.getElementById('totalExpenses').textContent=`€${te.toLocaleString()}`;
+  document.getElementById('surplusVal').textContent=`€${Math.max(0,sur).toLocaleString()}`;
+  document.getElementById('incomeSub').textContent=`${D.income.length} πηγές`;
+  document.getElementById('expensesSub').textContent=`${D.expenses.length} κατηγορίες`;
+  document.getElementById('surplusSub').textContent=sur>=0?'διαθέσιμο':'⚠ έλλειμμα';
+
+  const e=+(document.getElementById('alloc-emergency')?.value||0);
+  const sv=+(document.getElementById('alloc-savings')?.value||0);
+  const cr=+(document.getElementById('alloc-crypto')?.value||0);
+  const bf=+(document.getElementById('alloc-buffer')?.value||0);
+  const tot=e+sv+cr+bf||1;
+  document.getElementById('bar-emergency').style.width=(e/tot*100)+'%';
+  document.getElementById('bar-savings').style.width=(sv/tot*100)+'%';
+  document.getElementById('bar-crypto').style.width=(cr/tot*100)+'%';
+  document.getElementById('bar-buffer').style.width=(bf/tot*100)+'%';
+
+  const ep=Math.min(D.progress.emerg/1200*100,100);
+  document.getElementById('emergBar').style.width=ep+'%';
+  document.getElementById('emergVal').textContent=`€${D.progress.emerg} / €1,200`;
+  const el=Math.max(0,Math.ceil((1200-D.progress.emerg)/200));
+  document.getElementById('emergSub').textContent=el>0?`${el} μήνες απομένουν`:'✓ Ολοκληρώθηκε!';
+  if(el===0)document.getElementById('dot-emerg').className='tl-dot done';
+
+  const cp=Math.min(D.progress.card/1500*100,100);
+  document.getElementById('cardBar').style.width=cp+'%';
+  document.getElementById('cardVal').textContent=`€${D.progress.card} / €1,500`;
+  const cl=Math.max(0,Math.ceil((1500-D.progress.card)/130));
+  document.getElementById('cardSub').textContent=cl>0?`~${cl} μήνες απομένουν`:'✓ Εξοφλήθηκε!';
+  if(cl===0)document.getElementById('dot-card').className='tl-dot done';
+
+  const sp=Math.min(D.progress.savings/3600*100,100);
+  document.getElementById('savingsBar').style.width=sp+'%';
+  document.getElementById('savingsVal').textContent=`€${D.progress.savings.toLocaleString()}`;
+  document.getElementById('savingsSub').textContent=`Στόχος: €3,600 / χρόνο (${Math.round(sp)}%)`;
+}
+
+function renderAll(){
+  renderIncome(); renderExpenses(); renderActuals(); recalc();
+  const na=document.getElementById('notesArea');
+  if(na) na.value=D.notes;
+}
+
+function addIncome(){
+  const n=document.getElementById('newIncName').value.trim();
+  const a=+document.getElementById('newIncAmt').value;
+  if(!n||!a)return;
+  D.income.push({name:n,amount:a});
+  document.getElementById('newIncName').value='';
+  document.getElementById('newIncAmt').value='';
+  save();renderAll();
+}
+function deleteIncome(i){D.income.splice(i,1);save();renderAll();}
+function addExpense(){
+  const n=document.getElementById('newExpName').value.trim();
+  const a=+document.getElementById('newExpAmt').value;
+  if(!n||!a)return;
+  D.expenses.push({name:n,amount:a,tag:'v'});
+  document.getElementById('newExpName').value='';
+  document.getElementById('newExpAmt').value='';
+  save();renderAll();
+}
+function deleteExpense(i){D.expenses.splice(i,1);delete D.actuals[i];save();renderAll();}
+
+function save(){
+  D.notes=document.getElementById('notesArea')?.value||D.notes;
+  saveMonth(curYear,curMonth,D);
+  ['sd1','sd2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1200);}
+  });
+}
+
+function changeMonth(dir){
+  if(dir>0){
+    D.progress.emerg=Math.min(D.progress.emerg+200,1200);
+    D.progress.card=Math.min(D.progress.card+130,1500);
+    D.progress.savings+=300;
+    save();
+  }
+  curMonth+=dir;
+  if(curMonth>11){curMonth=0;curYear++;}
+  if(curMonth<0){curMonth=11;curYear--;}
+  D=loadMonth(curYear,curMonth);
+  if(dir>0){
+    const pm=curMonth===0?11:curMonth-1;
+    const py=curMonth===0?curYear-1:curYear;
+    const prev=loadMonth(py,pm);
+    if(D.progress.emerg===0&&prev.progress.emerg>0){
+      D.progress={...prev.progress};
+      D.progress.emerg=Math.min(D.progress.emerg+200,1200);
+      D.progress.card=Math.min(D.progress.card+130,1500);
+      D.progress.savings+=300;
+    }
+  }
+  document.getElementById('monthLabel').textContent=`${MONTHS_GR[curMonth]} ${curYear}`;
+  renderAll();
+}
+
+// PWA
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const r=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// SW
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+document.getElementById('notesArea').addEventListener('input',()=>{
+  D.notes=document.getElementById('notesArea').value;
+  save();
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(['newIncName','newIncAmt'].includes(document.activeElement.id))addIncome();
+    if(['newExpName','newExpAmt'].includes(document.activeElement.id))addExpense();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
